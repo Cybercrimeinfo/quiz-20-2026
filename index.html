@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybercrimeinfo Quiz - Week 20-2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg: #0a0e17;
+            --surface: #111827;
+            --surface-hover: #1a2234;
+            --border: #1e293b;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.15);
+            --correct: #10b981;
+            --correct-bg: rgba(16, 185, 129, 0.1);
+            --wrong: #ef4444;
+            --wrong-bg: rgba(239, 68, 68, 0.1);
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header .badge {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-dim); font-size: 1rem; }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .score-display {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+        }
+
+        .question-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.2s;
+        }
+
+        .question-card.answered-correct { border-color: var(--correct); }
+        .question-card.answered-wrong { border-color: var(--wrong); }
+
+        .question-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            font-size: 0.95rem;
+        }
+
+        .option:hover:not(.disabled) {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+        }
+
+        .option.disabled { cursor: default; }
+
+        .option.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+            color: #6ee7b7;
+        }
+
+        .option.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+            color: #fca5a5;
+        }
+
+        .letter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 1.4rem;
+        }
+
+        .option.correct .letter { color: var(--correct); }
+        .option.wrong .letter { color: var(--wrong); }
+
+        .feedback {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .feedback.show { display: block; }
+        .feedback.correct-fb { background: var(--correct-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+        .feedback.wrong-fb { background: var(--wrong-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+        .results {
+            display: none;
+            text-align: center;
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-top: 2rem;
+        }
+
+        .results.show { display: block; }
+
+        .results h2 {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .message {
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-restart {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-restart:hover { opacity: 0.85; }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            header h1 { font-size: 1.5rem; }
+            .question-card { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Week 20-2026</div>
+            <h1>Cybercrimeinfo Quiz</h1>
+            <p>9 mei t/m 15 mei 2026 &mdash; 20 meerkeuzevragen</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="score-display">
+            Score: <span id="currentScore">0</span> / <span id="totalAnswered">0</span>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="results" id="results">
+            <h2>Quiz voltooid!</h2>
+            <div class="final-score" id="finalScore">0 / 20</div>
+            <div class="message" id="resultMessage"></div>
+            <button class="btn-restart" onclick="restartQuiz()">Opnieuw spelen</button>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 <a href="https://www.ccinfo.nl">Cybercrimeinfo</a> - Het cybercrime-platform van Nederland en Belgi&euml;
+    </footer>
+
+    <script>
+        const questions = [
+            {
+                q: "Hoe kregen aanvallers toegang tot de systemen van Odido bij de aanval die werd opgeëist door de hackersgroep ShinyHunters?",
+                options: ["SQL injectie via het klantenportaal", "Via voice phishing van een IT medewerker", "Een phishingmail naar een directeur", "Brute force op een VPN verbinding"],
+                correct: 1,
+                explanation: "Aanvallers belden een IT medewerker van Odido en deden zich voor als helpdesk. Via dit gesprek werden inloggegevens ontfutseld waarmee ShinyHunters toegang verkreeg tot de systemen van het telecombedrijf."
+            },
+            {
+                q: "Hoeveel vrouwen werden getroffen bij het datalek bij Clinical Diagnostics Laboratory, waarbij gevoelige medische informatie werd blootgesteld?",
+                options: ["150.000", "500.000", "850.000", "1,2 miljoen"],
+                correct: 2,
+                explanation: "Bij het datalek bij Clinical Diagnostics Laboratory werden gegevens van 850.000 vrouwen blootgesteld. Het laboratorium is gespecialiseerd in diagnostische tests en de gelekte data omvatte gevoelige medische informatie."
+            },
+            {
+                q: "Welke ransomwaregroep claimde verantwoordelijk te zijn voor een aanval op het Nederlandse IT bedrijf VeriCon in mei 2026?",
+                options: ["Akira", "LockBit 5.0", "Safepay", "TheGentlemen"],
+                correct: 3,
+                explanation: "TheGentlemen ransomwaregroep claimde de aanval op VeriCon, een Nederlands IT bedrijf. TheGentlemen was in mei 2026 actief en richtte zich op meerdere Benelux doelwitten."
+            },
+            {
+                q: "Hoeveel data claimde ShinyHunters te hebben gestolen bij de grootschalige aanval op onderwijsplatform Canvas van Instructure?",
+                options: ["1,2 terabyte", "3,65 terabyte", "10 terabyte", "500 gigabyte"],
+                correct: 1,
+                explanation: "ShinyHunters claimde 3,65 terabyte aan data te hebben gestolen bij de aanval op Instructure. De gestolen data bevatte gegevens van miljoenen studenten en personeelsleden van duizenden onderwijsinstellingen wereldwijd."
+            },
+            {
+                q: "Welke maximale CVSS score heeft de ernstige kwetsbaarheid in een veelgebruikt JavaScript sandboxraamwerk die aanvallers in staat stelt elke beveiligingsbeperking te omzeilen?",
+                options: ["10.0", "9.8", "9.6", "8.5"],
+                correct: 0,
+                explanation: "De kwetsbaarheid in het JavaScript sandboxraamwerk heeft de maximale CVSS score van 10.0. Dit is de hoogst mogelijke ernstbeoordeling voor een beveiligingsfout. Aanvallers kunnen hiermee beveiligingsbeperkingen omzeilen en willekeurige code uitvoeren op het doelsysteem."
+            },
+            {
+                q: "Welke versies van NGINX zijn kwetsbaar voor de kritieke beveiligingsfout CVE-2026-42945 met een CVSS score van 9.2?",
+                options: ["Versies 1.20.0 en hoger", "Versies 1.0.0 t/m 1.24.0", "Versies 1.10.0 t/m 1.26.0", "Versies 0.6.27 t/m 1.30.0"],
+                correct: 3,
+                explanation: "NGINX versies 0.6.27 tot en met 1.30.0 zijn kwetsbaar voor CVE-2026-42945 met CVSS score 9.2. De fout stelt aanvallers in staat de webserver te manipuleren. Beheerders werden dringend geadviseerd te updaten naar de nieuwste versie."
+            },
+            {
+                q: "Welke CVE in Microsoft Exchange werd in mei 2026 actief misbruikt via Outlook Web Access en staat op de CISA lijst van bekende misbruikte kwetsbaarheden?",
+                options: ["CVE-2026-26809", "CVE-2026-38112", "CVE-2026-33824", "CVE-2026-42897"],
+                correct: 3,
+                explanation: "CVE-2026-42897 in Microsoft Exchange werd actief misbruikt via de Outlook Web Access interface. De kwetsbaarheid stond op de CISA lijst van actief misbruikte kwetsbaarheden en vereiste onmiddellijk patchen door systeembeheerders."
+            },
+            {
+                q: "Hoeveel kritieke kwetsbaarheden verholp Microsoft tijdens Patch Tuesday van mei 2026 in de maandelijkse bundel van 137 beveiligingsupdates?",
+                options: ["31 kritieke kwetsbaarheden", "44 kritieke kwetsbaarheden", "18 kritieke kwetsbaarheden", "56 kritieke kwetsbaarheden"],
+                correct: 0,
+                explanation: "Microsoft verholp 31 kritieke kwetsbaarheden als onderdeel van de 137 beveiligingsupdates tijdens Patch Tuesday van mei 2026. Beheerders werden geadviseerd de updates zo snel mogelijk toe te passen om systemen te beschermen."
+            },
+            {
+                q: "Welke Android bankentrojan gebruikte in mei 2026 de TON blockchain als communicatieinfrastructuur om detectie te ontwijken?",
+                options: ["BingoMod", "SpyLoan", "TrickMo", "Hook RAT"],
+                correct: 2,
+                explanation: "TrickMo gebruikte de TON blockchain als communicatieinfrastructuur. Door gebruik te maken van gedecentraliseerde blockchain infrastructuur konden aanvallers communicatie met besmette apparaten verbergen en detectie door beveiligingssoftware bemoeilijken."
+            },
+            {
+                q: "Hoeveel nepdownloads registreerden kwaadaardige AI modellen op het platform Hugging Face bij een campagne waarbij de sefirah malware werd verspreid?",
+                options: ["50.000", "244.000", "1 miljoen", "500.000"],
+                correct: 1,
+                explanation: "De kwaadaardige AI modellen op Hugging Face registreerden 244.000 nepdownloads bij de sefirah malware campagne. Aanvallers misbruikten het vertrouwen van gebruikers in het populaire AI modellenplatform om malware te verspreiden."
+            },
+            {
+                q: "Welke malware maakte als eerste gebruik van de hooksfunctionaliteit in Claude Code om persistentie te bewerkstelligen op besmette systemen?",
+                options: ["Shai-Hulud", "MacSync", "OrBit", "REMUS"],
+                correct: 0,
+                explanation: "Shai-Hulud was de eerste bekende malware die de hooksfunctionaliteit in Claude Code misbruikte voor persistentie. De malware kon daarmee bij elke Claude Code sessie automatisch worden uitgevoerd zonder dat de gebruiker dit merkte."
+            },
+            {
+                q: "Via welk communicatieplatform verspreidde de KongTuke malware zich in mei 2026 door besmette bestanden naar medewerkers van organisaties te sturen?",
+                options: ["Slack", "Microsoft Teams", "Zoom", "Google Meet"],
+                correct: 1,
+                explanation: "KongTuke verspreidde zich via Microsoft Teams door besmette bestanden te sturen naar medewerkers van organisaties. De aanval richtte zich op bedrijven die Teams gebruiken voor interne communicatie en samenwerking."
+            },
+            {
+                q: "Tot hoeveel jaar gevangenisstraf werd de beheerder van de darknetmarktplaats Incognito Market veroordeeld door een Amerikaanse rechtbank?",
+                options: ["10 jaar", "18 jaar", "24 jaar", "30 jaar"],
+                correct: 3,
+                explanation: "De beheerder van Incognito Market werd veroordeeld tot 30 jaar gevangenisstraf. Incognito Market was een darknetplatform voor de handel in verdovende middelen en faciliteerde de verkoop van miljoenen dollars aan illegale goederen."
+            },
+            {
+                q: "Waar werd de beheerder van het grote Duitstalige cybercrimeforum Crimenetwork gearresteerd?",
+                options: ["Op Mallorca", "In Frankfurt", "In Amsterdam", "Op de Canarische Eilanden"],
+                correct: 0,
+                explanation: "De beheerder van Crimenetwork werd gearresteerd op Mallorca. Het forum was een van de grootste Duitstalige platforms voor cybercriminelen en bood diensten aan voor de handel in gestolen gegevens en fraudehulpmiddelen."
+            },
+            {
+                q: "Hoeveel dollar aan goudstaven werd gevonden bij de aanhouding van Bitcoin pionier Gavin Andresen in verband met een fraudeonderzoek?",
+                options: ["500.000 dollar", "1,7 miljoen dollar", "5 miljoen dollar", "10 miljoen dollar"],
+                correct: 1,
+                explanation: "Bij de aanhouding van Gavin Andresen werd goud ter waarde van 1,7 miljoen dollar gevonden. Andresen is een van de vroegste bijdragers aan Bitcoin en was actief in de beginjaren van de cryptovaluta."
+            },
+            {
+                q: "Aan welk specifiek onderdeel van de Russische inlichtingendienst FSB wordt de hackersgroep Turla toegeschreven, die actief is tegen westerse doelwitten?",
+                options: ["FSB Centrum 12", "FSB Directie K", "FSB Centrum 8", "FSB Centrum 16"],
+                correct: 3,
+                explanation: "Turla wordt toegeschreven aan FSB Centrum 16, het Russische Centre for Information Security. De groep is een van de meest geavanceerde staatsgesponsorde dreigingsactoren en voert al meer dan twee decennia spionageoperaties uit."
+            },
+            {
+                q: "Hoeveel Signal gebruikers waren het doelwit van een gerichte phishing campagne waarbij aanvallers probeerden accounts over te nemen?",
+                options: ["2.500", "8.000", "13.700", "45.000"],
+                correct: 2,
+                explanation: "Circa 13.700 Signal gebruikers waren het doelwit van de gerichte phishing campagne. Aanvallers probeerden via valse verificatieberichten toegang te verkrijgen tot Signal accounts van journalisten, activisten en politici."
+            },
+            {
+                q: "Welke Iraanse hackersgroep maakte in mei 2026 gebruik van DLL sideloading via het legitieme bestand fmapp.exe om malware te installeren op doelsystemen?",
+                options: ["Charming Kitten", "MuddyWater", "APT33", "Tortoiseshell"],
+                correct: 1,
+                explanation: "MuddyWater maakte gebruik van DLL sideloading via het legitieme bestand fmapp.exe. Bij deze techniek worden kwaadaardige DLL bestanden geladen door een legitieme applicatie, waardoor beveiligingssoftware de infectie moeilijk kan detecteren."
+            },
+            {
+                q: "Hoeveel cybersecurityprofessionals heeft België nodig om het tekort aan beveiligingsexperts op te vullen, volgens rapporten over de situatie in 2026?",
+                options: ["800", "1.500", "2.500", "4.000"],
+                correct: 3,
+                explanation: "België heeft een tekort van circa 4.000 cybersecurityprofessionals. Dit tekort zorgt voor kwetsbaarheden bij Belgische bedrijven en overheden, omdat er onvoldoende gespecialiseerd personeel is om netwerken en systemen adequaat te beveiligen."
+            },
+            {
+                q: "Met hoeveel procent nam het aantal cyberaanvallen op Belgische organisaties toe in 2025 ten opzichte van het jaar ervoor?",
+                options: ["85 procent", "120 procent", "165 procent", "200 procent"],
+                correct: 2,
+                explanation: "Het aantal cyberaanvallen op Belgische organisaties steeg met 165 procent in 2025 ten opzichte van het jaar ervoor. Deze stijging plaatst het personeelstekort van 4.000 cybersecurityprofessionals in een nog alarmerender perspectief."
+            }
+        ];
+
+        let score = 0;
+        let answered = 0;
+
+        function buildQuiz() {
+            var container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            score = 0;
+            answered = 0;
+            updateScore();
+
+            questions.forEach(function(q, i) {
+                var card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = 'q' + i;
+
+                var optionsHTML = q.options.map(function(opt, j) {
+                    var letters = ['A', 'B', 'C', 'D'];
+                    return '<div class="option" onclick="selectAnswer(' + i + ', ' + j + ')" id="q' + i + 'o' + j + '">' +
+                        '<span class="letter">' + letters[j] + '</span>' +
+                        '<span>' + opt + '</span>' +
+                    '</div>';
+                }).join('');
+
+                card.innerHTML = '<div class="question-number">Vraag ' + (i + 1) + ' van ' + questions.length + '</div>' +
+                    '<div class="question-text">' + q.q + '</div>' +
+                    '<div class="options">' + optionsHTML + '</div>' +
+                    '<div class="feedback" id="fb' + i + '"></div>';
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qIndex, oIndex) {
+            var q = questions[qIndex];
+            var card = document.getElementById('q' + qIndex);
+
+            if (card.classList.contains('answered-correct') || card.classList.contains('answered-wrong')) return;
+
+            var isCorrect = oIndex === q.correct;
+            answered++;
+            if (isCorrect) score++;
+
+            q.options.forEach(function(_, j) {
+                var opt = document.getElementById('q' + qIndex + 'o' + j);
+                opt.classList.add('disabled');
+                if (j === q.correct) opt.classList.add('correct');
+                if (j === oIndex && !isCorrect) opt.classList.add('wrong');
+            });
+
+            var fb = document.getElementById('fb' + qIndex);
+            fb.className = 'feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+            fb.textContent = (isCorrect ? '✓ Goed! ' : '✗ Fout. ') + q.explanation;
+
+            card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+            updateScore();
+
+            if (answered === questions.length) {
+                setTimeout(showResults, 800);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('totalAnswered').textContent = answered;
+            document.getElementById('progressFill').style.width = ((answered / questions.length) * 100) + '%';
+        }
+
+        function showResults() {
+            var results = document.getElementById('results');
+            results.classList.add('show');
+
+            var pct = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = score + ' / ' + questions.length;
+
+            var msg;
+            if (pct === 100) msg = 'Perfect! Je bent een echte cybercrime-expert!';
+            else if (pct >= 80) msg = 'Uitstekend! Je bent goed op de hoogte van het cybercrimenieuws.';
+            else if (pct >= 60) msg = 'Goed gedaan! Je kent het meeste nieuws van deze week.';
+            else if (pct >= 40) msg = 'Niet slecht, maar er valt nog wat te leren. Lees de artikelen op ccinfo.nl!';
+            else msg = 'Tijd om ccinfo.nl vaker te bezoeken! Volgende week beter.';
+
+            document.getElementById('resultMessage').textContent = msg;
+            results.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function restartQuiz() {
+            document.getElementById('results').classList.remove('show');
+            buildQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        buildQuiz();
+    </script>
+</body>
+</html>
